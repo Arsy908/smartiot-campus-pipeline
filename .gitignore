@@ -1,0 +1,23 @@
+# Secrets & environment
+.env
+*.local.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Runtime artifacts & logs
+data/local_tmp/
+logs/
+orchestration/logs/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

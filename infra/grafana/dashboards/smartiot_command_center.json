@@ -1,0 +1,312 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": true,
+  "panels": [
+    {
+      "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "green", "value": 20 },
+              { "color": "orange", "value": 28 },
+              { "color": "red", "value": 31 }
+            ]
+          },
+          "unit": "celsius"
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(AVG(avg_temp_c)::numeric, 1) AS \"Avg Indoor Temp (C)\" FROM vw_room_latest_status WHERE avg_temp_c IS NOT NULL;",
+          "refId": "A"
+        }
+      ],
+      "title": "Avg Indoor Temperature",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 15000 },
+              { "color": "red", "value": 20000 }
+            ]
+          },
+          "unit": "watt"
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(SUM(avg_power_watt)::numeric, 0) AS \"Total Power Load (W)\" FROM vw_room_latest_status WHERE avg_power_watt IS NOT NULL;",
+          "refId": "A"
+        }
+      ],
+      "title": "Total Building Power Load",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "red", "value": 5 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) AS \"IoT Alerts (Last 1h)\" FROM fact_iot_alerts WHERE created_at >= NOW() - INTERVAL '1 hour';",
+          "refId": "A"
+        }
+      ],
+      "title": "Realtime IoT Alerts (Last 1h)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 80 },
+              { "color": "green", "value": 90 }
+            ]
+          },
+          "unit": "percent"
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND((SUM(valid_records)::numeric / NULLIF(SUM(total_records), 0)) * 100, 2) AS \"DQ Pass Rate %\" FROM dq_audit_log WHERE run_time >= NOW() - INTERVAL '24 hours';",
+          "refId": "A"
+        }
+      ],
+      "title": "Data Quality Pass Rate (24h)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "fillOpacity": 15 },
+          "unit": "celsius"
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "id": 5,
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT f.window_start AS time, r.room_name AS metric, f.avg_temp_c AS value FROM fact_env_1m f JOIN dim_room r ON f.room_id = r.room_id WHERE $__timeFilter(f.window_start) ORDER BY f.window_start ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Indoor Temperature (C) 1-Min Window by Room",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "fillOpacity": 15 },
+          "unit": "watt"
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "id": 6,
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT f.window_start AS time, r.room_name AS metric, f.avg_power_watt AS value FROM fact_energy_1m f JOIN dim_room r ON f.room_id = r.room_id WHERE $__timeFilter(f.window_start) ORDER BY f.window_start ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Power Consumption (Watt) 1-Min Window by Room",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 55 },
+              { "color": "yellow", "value": 70 },
+              { "color": "green", "value": 85 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 8, "w": 10, "x": 0, "y": 12 },
+      "id": 7,
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT room_name, ROUND(COALESCE(efficiency_score, 0)::numeric, 1) AS efficiency_score FROM vw_room_latest_status ORDER BY efficiency_score DESC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Smart Building Efficiency Score by Room (Batch KPI)",
+      "type": "bargauge"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+      "gridPos": { "h": 8, "w": 14, "x": 10, "y": 12 },
+      "id": 8,
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT a.created_at, r.room_name, a.device_id, a.alert_type, a.severity, ROUND(a.metric_value::numeric, 2) AS metric_value, a.message FROM fact_iot_alerts a JOIN dim_room r ON a.room_id = r.room_id ORDER BY a.created_at DESC LIMIT 20;",
+          "refId": "A"
+        }
+      ],
+      "title": "Latest Real-Time IoT Alerts",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 20 },
+      "id": 9,
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT run_time, pipeline_stage, dataset_name, total_records, valid_records, rejected_records, ROUND(pass_rate_pct::numeric, 2) AS pass_rate_pct, rejection_breakdown::text FROM dq_audit_log ORDER BY run_time DESC LIMIT 20;",
+          "refId": "A"
+        }
+      ],
+      "title": "Data Quality Audit Log (Before vs After Cleaning)",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 20 },
+      "id": 10,
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "smartiot-pg" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT room_id, room_name, ROUND(avg_temp_c::numeric, 1) AS indoor_c, ROUND(outdoor_temp_c::numeric, 1) AS outdoor_c, ROUND(avg_co2_ppm::numeric, 0) AS co2_ppm, comfort_status, ROUND(avg_power_watt::numeric, 0) AS watt, power_status, hourly_total_kwh, hourly_cost_idr, efficiency_score, efficiency_grade FROM vw_room_latest_status ORDER BY room_id;",
+          "refId": "A"
+        }
+      ],
+      "title": "Room Executive Summary (Stream + Outdoor Weather + Energy Cost)",
+      "type": "table"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["smartiot", "energy", "data-quality"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "timezone": "Asia/Jakarta",
+  "title": "SmartIoT-Campus - Command Center",
+  "uid": "smartiot-command-center",
+  "version": 1
+}

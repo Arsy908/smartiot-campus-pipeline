@@ -1,0 +1,28 @@
+apiVersion: 1
+
+datasources:
+  - name: SmartIoT-DW
+    type: postgres
+    uid: smartiot-pg
+    url: postgres:5432
+    database: smartiot_dw
+    user: api_readonly
+    isDefault: true
+    editable: true
+    secureJsonData:
+      password: ${API_DB_PASSWORD}
+    jsonData:
+      sslmode: disable
+      maxOpenConns: 10
+      maxIdleConns: 5
+      connMaxLifetime: 14400
+      postgresVersion: 1600
+      timescaledb: false
+
+  - name: Prometheus
+    type: prometheus
+    uid: smartiot-prom
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: false
+    editable: true
